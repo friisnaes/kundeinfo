@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
+  <title>Friisnæs Coach Vault</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div>
+        <h1>Friisnæs Coach Vault</h1>
+        <p class="muted">Local-first. Krypteret i browseren. Ingen cloud.</p>
+      </div>
+      <div class="top-actions">
+        <span id="saveStatus" class="badge">Låst</span>
+        <button id="lockBtn" class="secondary">Lås</button>
+      </div>
+    </header>
+
+    <main id="authView" class="auth-wrap">
+      <section class="panel auth-panel">
+        <h2>Åbn dit system</h2>
+        <p class="muted">Data ligger kun lokalt på denne enhed. Brug en stærk passphrase.</p>
+        <div class="field">
+          <label for="passphrase">Passphrase</label>
+          <input id="passphrase" type="password" autocomplete="current-password" />
+        </div>
+        <div class="actions">
+          <button id="unlockBtn">Lås op / Opret</button>
+        </div>
+        <p id="authMsg" class="status-text"></p>
+      </section>
+    </main>
+
+    <main id="mainView" class="hidden">
+      <aside class="sidebar">
+        <button data-view="dashboard" class="nav active">Action Board</button>
+        <button data-view="clients" class="nav">Klienter</button>
+        <button data-view="backup" class="nav">Backup</button>
+        <button data-view="privacy" class="nav">Privatliv</button>
+      </aside>
+
+      <section class="content">
+        <div id="dashboardView" class="view">
+          <div class="view-head">
+            <h2>Action Board</h2>
+            <button id="newClientBtn">+ Ny klient</button>
+          </div>
+          <div class="grid two">
+            <section class="panel">
+              <h3>Klienter uden næste handling</h3>
+              <div id="missingActionList" class="stack"></div>
+            </section>
+            <section class="panel">
+              <h3>Klienter uden opdatering i 7+ dage</h3>
+              <div id="staleList" class="stack"></div>
+            </section>
+            <section class="panel">
+              <h3>Næste sessioner</h3>
+              <div id="nextSessionsList" class="stack"></div>
+            </section>
+            <section class="panel">
+              <h3>Gentagende mønstre</h3>
+              <div id="patternList" class="stack"></div>
+            </section>
+          </div>
+        </div>
+
+        <div id="clientsView" class="view hidden">
+          <div class="view-head">
+            <h2>Klienter</h2>
+            <div class="actions">
+              <input id="searchInput" type="search" placeholder="Søg klient" />
+              <button id="addClientBtn">+ Ny klient</button>
+            </div>
+          </div>
+          <div class="layout-split">
+            <section class="panel left-list">
+              <div id="clientList" class="stack"></div>
+            </section>
+            <section class="panel right-detail">
+              <div id="clientEmpty" class="empty-state">Vælg en klient.</div>
+              <form id="clientForm" class="hidden">
+                <div class="view-head tight">
+                  <h3>Stamkort</h3>
+                  <div class="actions">
+                    <button type="button" id="deleteClientBtn" class="danger secondary">Slet klient</button>
+                    <button type="submit">Gem klient</button>
+                  </div>
+                </div>
+                <div class="grid two">
+                  <div class="field"><label>Navn</label><input name="name" maxlength="120" required /></div>
+                  <div class="field"><label>Næste session</label><input name="nextSession" type="date" /></div>
+                  <div class="field"><label>Overordnet mål</label><input name="goal" maxlength="200" /></div>
+                  <div class="field"><label>Næste handling</label><input name="nextAction" maxlength="200" /></div>
+                  <div class="field full"><label>Udfordringer / blindspots (kommasepareret)</label><input name="challenges" maxlength="300" /></div>
+                  <div class="field full"><label>Adfærdsmønstre (kommasepareret)</label><input name="patterns" maxlength="300" /></div>
+                  <div class="field full"><label>Noter</label><textarea name="notes" rows="4" maxlength="1200"></textarea></div>
+                </div>
+              </form>
+
+              <div id="sessionBlock" class="hidden">
+                <div class="view-head tight"><h3>Sessioner</h3><button id="newSessionBtn" type="button">+ Session</button></div>
+                <form id="sessionForm" class="hidden session-form">
+                  <div class="grid two">
+                    <div class="field"><label>Dato</label><input name="date" type="date" required /></div>
+                    <div class="field"><label>Format</label>
+                      <select name="format">
+                        <option>Fysisk</option><option>Teams</option><option>Walk-and-talk</option><option>Telefon</option>
+                      </select>
+                    </div>
+                    <div class="field full"><label>Indsigt</label><textarea name="insight" rows="2" maxlength="280"></textarea></div>
+                    <div class="field full"><label>Handling</label><textarea name="action" rows="2" maxlength="280"></textarea></div>
+                    <div class="field full"><label>Næste fokus</label><input name="focus" maxlength="180" /></div>
+                  </div>
+                  <div class="actions"><button type="button" id="cancelSessionBtn" class="secondary">Annullér</button><button type="submit">Gem session</button></div>
+                </form>
+                <div id="sessionList" class="stack"></div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <div id="backupView" class="view hidden">
+          <div class="view-head"><h2>Backup</h2></div>
+          <section class="panel">
+            <p>Eksportér dine data som krypteret JSON. Import kræver samme passphrase.</p>
+            <div class="actions wrap">
+              <button id="exportBtn">Eksportér krypteret backup</button>
+              <label class="filelike">Importér krypteret backup<input id="importInput" type="file" accept="application/json" hidden /></label>
+              <button id="resetBtn" class="danger secondary">Nulstil lokal database</button>
+            </div>
+            <p id="backupMsg" class="status-text"></p>
+          </section>
+        </div>
+
+        <div id="privacyView" class="view hidden">
+          <div class="view-head"><h2>Privatliv & sikkerhed</h2></div>
+          <section class="panel prose">
+            <p>Denne app er local-first. Klientdata bliver som standard på din egen enhed og sendes ikke til en server.</p>
+            <p>Du er selv ansvarlig for behandlingsgrundlag, dataminimering, intern politik, enhedssikkerhed og backup-rutiner.</p>
+            <ul>
+              <li>Brug stærk enhedslås.</li>
+              <li>Brug stærk passphrase.</li>
+              <li>Tag krypterede backups.</li>
+              <li>Undgå at registrere unødigt følsomme oplysninger.</li>
+              <li>Del aldrig ukrypterede eksporter.</li>
+            </ul>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
